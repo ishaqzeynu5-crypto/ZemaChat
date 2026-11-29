@@ -764,12 +764,7 @@ public class ApplicationLoader extends Application {
     }
 
     public boolean showUpdateAppPopup(Context context, TLRPC.TL_help_appUpdate update, int account) {
-        try {
-            (new UpdateAppAlertDialog(context, update, account)).show();
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        return true;
+        return false;
     }
 
     public boolean showCustomUpdateAppPopup(Context context, BetaUpdate update, int account) {
@@ -777,7 +772,7 @@ public class ApplicationLoader extends Application {
     }
 
     public IUpdateLayout takeUpdateLayout(Activity activity, ViewGroup sideMenuContainer) {
-        return new UpdateLayout(activity, sideMenuContainer);
+        return null;
     }
 
     public TLRPC.Update parseTLUpdate(int constructor) {
