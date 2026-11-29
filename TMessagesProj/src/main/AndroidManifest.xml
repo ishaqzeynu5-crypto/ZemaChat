@@ -822,7 +822,7 @@
 
         <!-- NekoX Google Maps API Key -->
         <meta-data android:name="com.google.android.maps.v2.API_KEY" android:value="AIzaSyAjS-41simO1sLTIEX4YYrCjINOyFEHSo4" />
-        <uses-library android:name="com.google.android.maps" android:required="false"/>
+        <uses-library android:name="android.google.android.maps" android:required="false"/>
 
         <meta-data
             android:name="firebase_analytics_collection_deactivated"
@@ -877,16 +877,10 @@
         <activity
             android:name="com.zemachat.SocialBrowserActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_nagram"
+            android:exported="false"
             android:label="Zema Social"
-            android:theme="@android:style/Theme.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-		        <activity
+            android:theme="@android:style/Theme.NoTitleBar" />
+        <activity
             android:name="com.zemachat.WatermarkSettingsActivity"
             android:exported="false"
             android:label="Zema Watermark"
