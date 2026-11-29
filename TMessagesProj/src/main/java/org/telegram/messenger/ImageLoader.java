@@ -4037,7 +4037,8 @@ public class ImageLoader {
             scaledBitmap = Bitmap.createScaledBitmap(bitmap, w, h, true);
         } else {
             scaledBitmap = bitmap;
-        }        if (!cache && compressFormat == Bitmap.CompressFormat.JPEG && scaledBitmap != null && Math.max(scaledBitmap.getWidth(), scaledBitmap.getHeight()) >= 400) {
+        }
+        if (!cache && compressFormat == Bitmap.CompressFormat.JPEG && scaledBitmap != null && Math.max(scaledBitmap.getWidth(), scaledBitmap.getHeight()) >= 400) {
             Bitmap wm = com.zemachat.WatermarkHelper.applyWatermarkIfEnabled(ApplicationLoader.applicationContext, scaledBitmap);
             if (wm != null && wm != scaledBitmap) {
                 if (scaledBitmap != bitmap) {
@@ -4047,7 +4048,7 @@ public class ImageLoader {
             }
         }
 
-        በ boolean check = photoSize != null;
+        boolean check = photoSize != null;
         TLRPC.TL_fileLocationToBeDeprecated location;
         if (photoSize == null || !(photoSize.location instanceof TLRPC.TL_fileLocationToBeDeprecated)) {
             location = new TLRPC.TL_fileLocationToBeDeprecated();
