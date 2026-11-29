@@ -27,7 +27,16 @@ jobs:
           printf "KEYSTORE_PASS=%s\nALIAS_NAME=%s\nALIAS_PASS=%s\nTELEGRAM_APP_ID=%s\nTELEGRAM_APP_HASH=%s\n" "$KEYSTORE_PASS" "$ALIAS_NAME" "$ALIAS_PASS" "$TG_API_ID" "$TG_API_HASH" > local.properties
       - run: chmod +x gradlew
       - run: ./gradlew assembleRelease --no-daemon
+      - name: Pick single arm64-v8a APK
+        run: |
+          mkdir -p release_out
+          APK=$(find . -path '*/build/outputs/apk/*' -name '*arm64*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            APK=$(find . -path '*/build/outputs/apk/*' -name '*.apk' | head -n 1)
+          fi
+          echo "Selected APK: $APK"
+          cp "$APK" release_out/ZemaChat.apk
       - uses: actions/upload-artifact@v4
         with:
           name: zema-release-apk
-          path: '**/build/outputs/apk/**/*.apk'
+          path: release_out/ZemaChat.apk
