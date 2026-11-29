@@ -100,17 +100,12 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
 
     @Override
     public boolean showUpdateAppPopup(Context context, TLRPC.TL_help_appUpdate update, int account) {
-        try {
-            (new UpdateAppAlertDialog(context, update, account)).show();
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        return true;
+        return false;
     }
 
     @Override
     public IUpdateLayout takeUpdateLayout(Activity activity, ViewGroup sideMenuContainer) {
-        return new UpdateLayout(activity, sideMenuContainer);
+        return null;
     }
 
     @Override
@@ -230,7 +225,7 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
             }
             return true;
         } else if ("PREMIUM_SMSJOBS".equals(suggestion)) {
-            SMSJobController controller = SMSJobController.getInstance(UserConfig.selectedAccount);
+            SMSJobController controller = (SMSJobController) SMSJobController.getInstance(UserConfig.selectedAccount);
             if (controller.isEligible != null) {
                 SMSSubscribeSheet.show(LaunchActivity.instance, controller.isEligible, null, null);
             } else {
