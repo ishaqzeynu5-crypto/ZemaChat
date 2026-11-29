@@ -1391,7 +1391,7 @@ object NaConfig {
         addConfig(
             "UseSystemFontInTitle",
             ConfigItem.configTypeBool,
-            false
+            true
         )
     val materialDesign3ChatHeader =
         addConfig(
