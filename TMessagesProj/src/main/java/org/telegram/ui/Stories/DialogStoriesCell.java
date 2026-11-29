@@ -2210,9 +2210,8 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         final float progress = MathUtils.clamp(Math.min(collapsedProgress, collapsedProgress2), 0, 1);
         final float titleVisibility = animatorHasTitleText.getFloatValue();
         final float logoVisibility = 1f - titleVisibility;
-        final float titleAlpha = titleVisibility * progress;
-        final float logoAlpha = logoVisibility * progress;
-
+        final float titleAlpha = Math.max(titleVisibility, logoVisibility) * progress;
+        final float logoAlpha = 0f;
         if (titleView != null) {
             titleView.setAlpha(titleAlpha);
             titleView.setVisibility(titleAlpha > 0 ? VISIBLE : GONE);
