@@ -4,8 +4,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -13,7 +16,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Spinner
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import java.io.FileOutputStream
@@ -33,33 +35,54 @@ class WatermarkSettingsActivity : Activity() {
     }
 
     private lateinit var logoStatus: TextView
+    private var watermarkEnabled: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        watermarkEnabled = WatermarkHelper.isEnabled(this)
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#121212"))
-            setPadding(dp(18), dp(18), dp(18), dp(18))
+            setPadding(dp(18), dp(44), dp(18), dp(28))
         }
 
         val title = TextView(this).apply {
             text = "Photo Watermark Settings"
             setTextColor(Color.parseColor("#D4AF37"))
             textSize = 20f
-            setPadding(0, 0, 0, dp(14))
+            setTypeface(Typeface.DEFAULT_BOLD)
+            setPadding(0, 0, 0, dp(16))
         }
         root.addView(title)
 
-        // ON / OFF Switch
-        val enableSwitch = Switch(this).apply {
-            text = "Enable watermark on sent photos"
-            setTextColor(Color.WHITE)
+        // Clear ON / OFF Toggle Button
+        val toggleBtn = Button(this).apply {
             textSize = 15f
-            isChecked = WatermarkHelper.isEnabled(this@WatermarkSettingsActivity)
-            setPadding(0, dp(6), 0, dp(14))
+            setTypeface(Typeface.DEFAULT_BOLD)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(12) }
         }
-        root.addView(enableSwitch)
+        fun refreshToggle() {
+            if (watermarkEnabled) {
+                toggleBtn.text = "Watermark: ON ✓  (Tap to turn OFF)"
+                toggleBtn.setBackgroundColor(Color.parseColor("#D4AF37"))
+                toggleBtn.setTextColor(Color.parseColor("#121212"))
+            } else {
+                toggleBtn.text = "Watermark: OFF  (Tap to turn ON)"
+                toggleBtn.setBackgroundColor(Color.parseColor("#333333"))
+                toggleBtn.setTextColor(Color.WHITE)
+            }
+        }
+        refreshToggle()
+        toggleBtn.setOnClickListener {
+            watermarkEnabled = !watermarkEnabled
+            refreshToggle()
+        }
+        root.addView(toggleBtn)
 
         // Text input
         root.addView(makeLabel("Watermark Text (Name / Phone)"))
@@ -108,11 +131,24 @@ class WatermarkSettingsActivity : Activity() {
         root.addView(makeLabel("Position"))
         val positions = arrayOf("Bottom-Right", "Bottom-Left", "Top-Right", "Top-Left", "Center")
         val posSpinner = Spinner(this).apply {
-            adapter = ArrayAdapter(
+            adapter = object : ArrayAdapter<String>(
                 this@WatermarkSettingsActivity,
                 android.R.layout.simple_spinner_dropdown_item,
                 positions
-            )
+            ) {
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    val v = super.getView(position, convertView, parent) as TextView
+                    v.setTextColor(Color.WHITE)
+                    return v
+                }
+
+                override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    val v = super.getDropDownView(position, convertView, parent) as TextView
+                    v.setTextColor(Color.WHITE)
+                    v.setBackgroundColor(Color.parseColor("#2A2A2A"))
+                    return v
+                }
+            }
             setSelection(WatermarkHelper.getPosition(this@WatermarkSettingsActivity))
             setBackgroundColor(Color.parseColor("#2A2A2A"))
         }
@@ -157,6 +193,7 @@ class WatermarkSettingsActivity : Activity() {
             text = "Save Settings"
             setBackgroundColor(Color.parseColor("#D4AF37"))
             setTextColor(Color.parseColor("#121212"))
+            setTypeface(Typeface.DEFAULT_BOLD)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -164,13 +201,14 @@ class WatermarkSettingsActivity : Activity() {
             setOnClickListener {
                 WatermarkHelper.saveSettings(
                     context = this@WatermarkSettingsActivity,
-                    enabled = enableSwitch.isChecked,
+                    enabled = watermarkEnabled,
                     text = textInput.text.toString(),
                     position = posSpinner.selectedItemPosition,
                     size = sizeSeek.progress + 10,
                     opacity = opacitySeek.progress + 10
                 )
-                Toast.makeText(this@WatermarkSettingsActivity, "Watermark saved!", Toast.LENGTH_SHORT).show()
+                val status = if (watermarkEnabled) "ON" else "OFF"
+                Toast.makeText(this@WatermarkSettingsActivity, "Watermark saved ($status)!", Toast.LENGTH_SHORT).show()
                 finish()
             }
         }
