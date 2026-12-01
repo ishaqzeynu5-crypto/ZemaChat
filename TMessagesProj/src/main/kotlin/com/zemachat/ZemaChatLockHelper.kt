@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
+import android.os.Bundle
+import org.telegram.messenger.DialogObject
 import android.os.CancellationSignal
 import android.text.InputFilter
 import android.text.InputType
@@ -20,6 +22,33 @@ object ZemaChatLockHelper {
     private const val KEY_LOCKED_IDS = "locked_dialog_ids"
     private const val KEY_PIN = "secret_pin"
     private const val KEY_USE_BIOMETRIC = "use_biometric"
+
+    @Volatile
+    private var bypassDialogId: Long = 0L
+
+    @JvmStatic
+    fun allowOnce(dialogId: Long) { bypassDialogId = dialogId }
+
+    @JvmStatic
+    fun consumeBypass(dialogId: Long): Boolean {
+        if (bypassDialogId != 0L && bypassDialogId == dialogId) {
+            bypassDialogId = 0L
+            return true
+        }
+        return false
+    }
+
+    @JvmStatic
+    fun extractDialogId(args: Bundle?): Long {
+        if (args == null) return 0L
+        val uid = args.getLong("user_id", 0L)
+        if (uid != 0L) return uid
+        val cid = args.getLong("chat_id", 0L)
+        if (cid != 0L) return -cid
+        val eid = args.getInt("enc_id", 0)
+        if (eid != 0) return DialogObject.makeEncryptedDialogId(eid.toLong())
+        return 0L
+    }
 
     @JvmStatic
     fun isLocked(ctx: Context?, dialogId: Long): Boolean {

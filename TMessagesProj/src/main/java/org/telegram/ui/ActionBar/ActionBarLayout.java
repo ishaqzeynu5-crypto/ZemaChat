@@ -2061,6 +2061,17 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         boolean preview = params.preview;
         ActionBarPopupWindow.ActionBarPopupWindowLayout menu = params.menuView;
 
+        if (fragment instanceof org.telegram.ui.ChatActivity) {
+            long zemaDid = com.zemachat.ZemaChatLockHelper.extractDialogId(fragment.getArguments());
+            android.app.Activity zemaAct = org.telegram.messenger.AndroidUtilities.findActivity(getContext());
+            if (zemaDid != 0 && zemaAct != null && com.zemachat.ZemaChatLockHelper.isLocked(zemaAct, zemaDid) && !com.zemachat.ZemaChatLockHelper.consumeBypass(zemaDid)) {
+                com.zemachat.ZemaChatLockHelper.unlockAndRun(zemaAct, zemaDid, () -> {
+                    com.zemachat.ZemaChatLockHelper.allowOnce(zemaDid);
+                    presentFragment(params);
+                });
+                return false;
+            }
+        }
         if (fragment == null || checkTransitionAnimation() || delegate != null && check && !delegate.needPresentFragment(this, params) || !fragment.onFragmentCreate()) {
             return false;
         }
