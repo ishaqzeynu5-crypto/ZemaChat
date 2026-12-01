@@ -1,12 +1,16 @@
 package com.zemachat
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
@@ -14,6 +18,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONArray
@@ -21,295 +26,296 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
 class ZemaMemoriesActivity : Activity() {
-
     companion object {
-        private const val PREFS = "zema_memories_prefs"
-        private const val KEY_LIST = "memories_json"
-        private const val REQ_PICK_PHOTO = 5021
+        private const val REQ_PICK = 9102
+        private const val REQ_PERM = 9103
     }
 
-    private lateinit var listContainer: LinearLayout
-    private lateinit var onThisDayBox: LinearLayout
-    private var pendingPhotoPath: String = ""
+    private lateinit var contentBox: LinearLayout
+    private var pendingNote: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        render()
+    }
 
-        val root = LinearLayout(this).apply {
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun render() {
+        val root = ScrollView(this).apply { setBackgroundColor(Color.parseColor("#0D0D0D")) }
+        val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#121212"))
-            setPadding(dp(16), dp(42), dp(16), dp(24))
+            setPadding(dp(16), dp(24), dp(16), dp(24))
         }
 
-        root.addView(TextView(this).apply {
-            text = "Zema Memories / የትዝታ ማህደር"
+        body.addView(TextView(this).apply {
+            text = "Zema Memories"
             setTextColor(Color.parseColor("#D4AF37"))
-            textSize = 20f
-            setTypeface(Typeface.DEFAULT_BOLD)
-            setPadding(0, 0, 0, dp(4))
+            textSize = 22f
+            setTypeface(null, Typeface.BOLD)
         })
-        root.addView(TextView(this).apply {
-            text = "Save your favourite photos & notes privately by date"
-            setTextColor(Color.parseColor("#AAAAAA"))
-            textSize = 12f
-            setPadding(0, 0, 0, dp(14))
+        body.addView(TextView(this).apply {
+            text = "የዛሬ ዓመት ትውስታዎች እና የግል ማስታወሻ"
+            setTextColor(Color.parseColor("#BBBBBB"))
+            textSize = 13f
+            setPadding(0, dp(4), 0, dp(14))
         })
 
-        val addBtn = Button(this).apply {
-            text = "+ Add Memory / ትዝታ ጨምር"
-            setBackgroundColor(Color.parseColor("#D4AF37"))
-            setTextColor(Color.parseColor("#121212"))
-            setTypeface(Typeface.DEFAULT_BOLD)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(14) }
-            setOnClickListener { openAddDialog("") }
+        // Auto-save toggle row
+        val autoRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(Color.parseColor("#1E1E1E"))
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.bottomMargin = dp(10)
+            layoutParams = lp
         }
-        root.addView(addBtn)
-
-        onThisDayBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(onThisDayBox)
-
-        listContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(listContainer)
-
-        val scroll = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#121212"))
-            addView(root)
-        }
-        setContentView(scroll)
-        renderMemories()
-    }
-
-    private fun openAddDialog(photoPath: String) {
-        pendingPhotoPath = photoPath
-        val box = LinearLayout(this).apply {
+        val autoCol = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#121212"))
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val noteInput = EditText(this).apply {
-            hint = "Write memory note / ስለ ትዝታው ጻፍ..."
-            setHintTextColor(Color.GRAY)
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.parseColor("#222222"))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-        }
-        val photoLabel = TextView(this).apply {
-            text = if (pendingPhotoPath.isNotEmpty()) "Photo attached ✓" else "No photo attached yet"
-            setTextColor(Color.parseColor("#D4AF37"))
-            textSize = 12f
-            setPadding(0, dp(10), 0, dp(6))
-        }
-        val pickBtn = Button(this).apply {
-            text = "Choose Photo / ፎቶ ምረጥ"
-            setBackgroundColor(Color.parseColor("#2A2A2A"))
-            setTextColor(Color.WHITE)
-            setOnClickListener {
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "image/*"
-                }
-                @Suppress("DEPRECATION")
-                startActivityForResult(intent, REQ_PICK_PHOTO)
-            }
-        }
-        box.addView(noteInput)
-        box.addView(photoLabel)
-        box.addView(pickBtn)
-
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("New Memory")
-            .setView(box)
-            .setPositiveButton("Save / አስቀምጥ") { _, _ ->
-                val note = noteInput.text.toString().trim()
-                if (note.isEmpty() && pendingPhotoPath.isEmpty()) {
-                    Toast.makeText(this, "Add a note or photo first", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                saveMemory(note, pendingPhotoPath)
-                pendingPhotoPath = ""
-                renderMemories()
-                Toast.makeText(this, "Memory saved ✓", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Cancel") { _, _ -> pendingPhotoPath = "" }
-            .show()
-    }
-
-    @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_PICK_PHOTO && resultCode == RESULT_OK) {
-            val uri: Uri = data?.data ?: return
-            try {
-                val dir = File(filesDir, "zema_memories")
-                if (!dir.exists()) dir.mkdirs()
-                val outFile = File(dir, "mem_${System.currentTimeMillis()}.jpg")
-                contentResolver.openInputStream(uri)?.use { input ->
-                    FileOutputStream(outFile).use { output -> input.copyTo(output) }
-                }
-                pendingPhotoPath = outFile.absolutePath
-                Toast.makeText(this, "Photo attached ✓", Toast.LENGTH_SHORT).show()
-            } catch (_: Exception) {
-                Toast.makeText(this, "Could not load photo", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    private fun loadArray(): JSONArray {
-        val raw = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_LIST, "[]") ?: "[]"
-        return try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
-    }
-
-    private fun saveArray(arr: JSONArray) {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_LIST, arr.toString()).apply()
-    }
-
-    private fun saveMemory(note: String, photoPath: String) {
-        val arr = loadArray()
-        val obj = JSONObject().apply {
-            put("id", System.currentTimeMillis())
-            put("note", note)
-            put("photo", photoPath)
-            put("ts", System.currentTimeMillis())
-        }
-        val next = JSONArray()
-        next.put(obj)
-        for (i in 0 until arr.length()) next.put(arr.get(i))
-        saveArray(next)
-    }
-
-    private fun deleteMemory(id: Long, photoPath: String) {
-        val arr = loadArray()
-        val next = JSONArray()
-        for (i in 0 until arr.length()) {
-            val item = arr.getJSONObject(i)
-            if (item.optLong("id") != id) next.put(item)
-        }
-        saveArray(next)
-        if (photoPath.isNotEmpty()) {
-            try { File(photoPath).delete() } catch (_: Exception) {}
-        }
-        renderMemories()
-    }
-
-    private fun renderMemories() {
-        onThisDayBox.removeAllViews()
-        listContainer.removeAllViews()
-
-        val arr = loadArray()
-        if (arr.length() == 0) {
-            listContainer.addView(TextView(this).apply {
-                text = "No memories yet. Tap '+ Add Memory' to save your first photo or note!"
-                setTextColor(Color.parseColor("#888888"))
-                textSize = 14f
-                setPadding(0, dp(20), 0, 0)
-                gravity = Gravity.CENTER
-            })
-            return
-        }
-
-        val nowCal = Calendar.getInstance()
-        val todayM = nowCal.get(Calendar.MONTH)
-        val todayD = nowCal.get(Calendar.DAY_OF_MONTH)
-        val todayY = nowCal.get(Calendar.YEAR)
-        val fmt = SimpleDateFormat("dd MMM yyyy · hh:mm a", Locale.getDefault())
-
-        var hasOnThisDay = false
-        for (i in 0 until arr.length()) {
-            val item = arr.getJSONObject(i)
-            val ts = item.optLong("ts")
-            val c = Calendar.getInstance().apply { timeInMillis = ts }
-            if (c.get(Calendar.MONTH) == todayM && c.get(Calendar.DAY_OF_MONTH) == todayD && c.get(Calendar.YEAR) < todayY) {
-                if (!hasOnThisDay) {
-                    hasOnThisDay = true
-                    onThisDayBox.addView(TextView(this).apply {
-                        text = "On This Day / ዛሬ በዚህ ቀን"
-                        setTextColor(Color.parseColor("#D4AF37"))
-                        textSize = 15f
-                        setTypeface(Typeface.DEFAULT_BOLD)
-                        setPadding(0, 0, 0, dp(8))
-                    })
-                }
-                onThisDayBox.addView(buildCard(item, fmt, highlight = true))
-            }
-        }
-
-        listContainer.addView(TextView(this).apply {
-            text = "All Memories (${arr.length()})"
+        autoCol.addView(TextView(this).apply {
+            text = "Auto-save Sent Photos"
             setTextColor(Color.parseColor("#D4AF37"))
             textSize = 15f
-            setTypeface(Typeface.DEFAULT_BOLD)
-            setPadding(0, dp(8), 0, dp(8))
+        })
+        autoCol.addView(TextView(this).apply {
+            text = "በ Zema Chat የሚላኩ ፎቶዎችን ራሱ ይመዘግባል"
+            setTextColor(Color.parseColor("#BBBBBB"))
+            textSize = 12f
+        })
+        val sw = Switch(this).apply {
+            isChecked = ZemaMemoriesHelper.isAutoSave(this@ZemaMemoriesActivity)
+            setOnCheckedChangeListener { _, isCh -> ZemaMemoriesHelper.setAutoSave(this@ZemaMemoriesActivity, isCh) }
+        }
+        autoRow.addView(autoCol)
+        autoRow.addView(sw)
+        body.addView(autoRow)
+
+        if (!ZemaMemoriesHelper.hasMediaPermission(this)) {
+            body.addView(Button(this).apply {
+                text = "Allow Gallery Access (የዛሬ ዓመት ፎቶዎችን ለማየት)"
+                setBackgroundColor(Color.parseColor("#2A2412"))
+                setTextColor(Color.parseColor("#D4AF37"))
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                lp.bottomMargin = dp(10)
+                layoutParams = lp
+                setOnClickListener {
+                    val perm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
+                    requestPermissions(arrayOf(perm), REQ_PERM)
+                }
+            })
+        }
+
+        body.addView(Button(this).apply {
+            text = "+ Add Photo & Note"
+            setBackgroundColor(Color.parseColor("#D4AF37"))
+            setTextColor(Color.BLACK)
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.bottomMargin = dp(16)
+            layoutParams = lp
+            setOnClickListener { promptAddMemory() }
         })
 
-        for (i in 0 until arr.length()) {
-            listContainer.addView(buildCard(arr.getJSONObject(i), fmt, highlight = false))
-        }
+        contentBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        body.addView(contentBox)
+        root.addView(body)
+        setContentView(root)
+        refreshMemories()
     }
 
-    private fun buildCard(item: JSONObject, fmt: SimpleDateFormat, highlight: Boolean): LinearLayout {
-        val id = item.optLong("id")
-        val note = item.optString("note", "")
-        val photoPath = item.optString("photo", "")
-        val ts = item.optLong("ts")
+    private fun refreshMemories() {
+        contentBox.removeAllViews()
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val mmdd = today.substring(5)
 
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor(if (highlight) "#241E0E" else "#1E1E1E"))
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(10) }
-        }
+        val galleryOnThisDay = ZemaMemoriesHelper.findGalleryOnThisDay(this)
+        val arr = ZemaMemoriesHelper.loadSaved(this)
+        val savedOnThisDay = mutableListOf<JSONObject>()
+        val allSaved = mutableListOf<Pair<Int, JSONObject>>()
 
-        card.addView(TextView(this).apply {
-            text = fmt.format(Date(ts))
-            setTextColor(Color.parseColor("#D4AF37"))
-            textSize = 12f
-            setTypeface(Typeface.DEFAULT_BOLD)
-            setPadding(0, 0, 0, dp(6))
-        })
-
-        if (photoPath.isNotEmpty() && File(photoPath).exists()) {
-            val bmp = BitmapFactory.decodeFile(photoPath)
-            if (bmp != null) {
-                card.addView(ImageView(this).apply {
-                    setImageBitmap(bmp)
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        dp(200)
-                    ).apply { bottomMargin = dp(8) }
-                })
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            allSaved.add(i to obj)
+            val d = obj.optString("date", "")
+            if (d.length >= 10 && d != today && d.substring(5) == mmdd) {
+                savedOnThisDay.add(obj)
             }
         }
 
+        contentBox.addView(sectionTitle("On This Day (የዛሬ ዓመት በዚህ ቀን)"))
+        if (galleryOnThisDay.isEmpty() && savedOnThisDay.isEmpty()) {
+            contentBox.addView(TextView(this).apply {
+                text = "ዛሬ ላይ የቆየ ትውስታ አልተገኘም። ከአሁን ጀምሮ የሚልኳቸው ፎቶዎች ራሳቸው እየተመዘገቡ በዓመቱ ያስታውስዎታል!"
+                setTextColor(Color.parseColor("#888888"))
+                textSize = 13f
+                setPadding(0, 0, 0, dp(14))
+            })
+        } else {
+            for (g in galleryOnThisDay) {
+                addMemoryCard(
+                    title = "${g.yearsAgo} year(s) ago • ${g.dateStr}",
+                    note = "From Phone Gallery",
+                    imageUri = g.uri,
+                    imagePath = null,
+                    deleteIdx = -1
+                )
+            }
+            for (obj in savedOnThisDay) {
+                addMemoryCard(
+                    title = "Memory • ${obj.optString("date")}",
+                    note = obj.optString("note"),
+                    imageUri = null,
+                    imagePath = obj.optString("path"),
+                    deleteIdx = -1
+                )
+            }
+        }
+
+        contentBox.addView(sectionTitle("All Saved Memories (${allSaved.size})"))
+        if (allSaved.isEmpty()) {
+            contentBox.addView(TextView(this).apply {
+                text = "ገና የተመዘገበ ትውስታ የለም።"
+                setTextColor(Color.parseColor("#888888"))
+                textSize = 13f
+            })
+        } else {
+            for ((idx, obj) in allSaved) {
+                addMemoryCard(
+                    title = obj.optString("date"),
+                    note = obj.optString("note"),
+                    imageUri = null,
+                    imagePath = obj.optString("path"),
+                    deleteIdx = idx
+                )
+            }
+        }
+    }
+
+    private fun sectionTitle(label: String): TextView = TextView(this).apply {
+        text = label
+        setTextColor(Color.parseColor("#D4AF37"))
+        textSize = 16f
+        setTypeface(null, Typeface.BOLD)
+        setPadding(0, dp(8), 0, dp(8))
+    }
+
+    private fun decodeThumb(path: String?, uriStr: String?): Bitmap? {
+        return try {
+            val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
+            when {
+                !path.isNullOrEmpty() && File(path).exists() -> BitmapFactory.decodeFile(path, opts)
+                !uriStr.isNullOrEmpty() -> contentResolver.openInputStream(Uri.parse(uriStr))?.use {
+                    BitmapFactory.decodeStream(it, null, opts)
+                }
+                else -> null
+            }
+        } catch (_: Throwable) { null }
+    }
+
+    private fun addMemoryCard(title: String, note: String, imageUri: String?, imagePath: String?, deleteIdx: Int) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#1E1E1E"))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.bottomMargin = dp(10)
+            layoutParams = lp
+        }
+        card.addView(TextView(this).apply {
+            text = title
+            setTextColor(Color.parseColor("#D4AF37"))
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+        })
         if (note.isNotEmpty()) {
             card.addView(TextView(this).apply {
                 text = note
                 setTextColor(Color.WHITE)
                 textSize = 14f
-                setPadding(0, 0, 0, dp(8))
+                setPadding(0, dp(4), 0, dp(6))
             })
         }
-
-        card.addView(Button(this).apply {
-            text = "Delete / አጥፋ"
-            setBackgroundColor(Color.parseColor("#331818"))
-            setTextColor(Color.parseColor("#FF8888"))
-            textSize = 12f
-            setOnClickListener { deleteMemory(id, photoPath) }
-        })
-        return card
+        val bmp = decodeThumb(imagePath, imageUri)
+        if (bmp != null) {
+            card.addView(ImageView(this).apply {
+                setImageBitmap(bmp)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(180))
+            })
+        }
+        if (deleteIdx >= 0) {
+            card.addView(TextView(this).apply {
+                text = "Delete"
+                setTextColor(Color.parseColor("#FF6B6B"))
+                textSize = 12f
+                setPadding(0, dp(8), 0, 0)
+                setOnClickListener {
+                    val arr = ZemaMemoriesHelper.loadSaved(this@ZemaMemoriesActivity)
+                    val next = JSONArray()
+                    for (i in 0 until arr.length()) if (i != deleteIdx) next.put(arr.get(i))
+                    ZemaMemoriesHelper.saveList(this@ZemaMemoriesActivity, next)
+                    refreshMemories()
+                }
+            })
+        }
+        contentBox.addView(card)
     }
 
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+    private fun promptAddMemory() {
+        val input = EditText(this).apply { hint = "Write a note for this memory..." }
+        AlertDialog.Builder(this)
+            .setTitle("New Memory")
+            .setView(input)
+            .setPositiveButton("Pick Photo") { _, _ ->
+                pendingNote = input.text.toString().trim()
+                val pick = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }
+                startActivityForResult(Intent.createChooser(pick, "Select Photo"), REQ_PICK)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_PERM && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            render()
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_PICK && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            try {
+                val dir = File(filesDir, "zema_memories").apply { mkdirs() }
+                val out = File(dir, "mem_${System.currentTimeMillis()}.jpg")
+                contentResolver.openInputStream(uri)?.use { inp ->
+                    FileOutputStream(out).use { fos -> inp.copyTo(fos) }
+                }
+                val dateStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                val arr = ZemaMemoriesHelper.loadSaved(this)
+                val obj = JSONObject().apply {
+                    put("id", System.currentTimeMillis().toString())
+                    put("date", dateStr)
+                    put("note", if (pendingNote.isEmpty()) "Saved Memory" else pendingNote)
+                    put("path", out.absolutePath)
+                }
+                val next = JSONArray()
+                next.put(obj)
+                for (i in 0 until arr.length()) next.put(arr.get(i))
+                ZemaMemoriesHelper.saveList(this, next)
+                refreshMemories()
+                Toast.makeText(this, "Memory saved!", Toast.LENGTH_SHORT).show()
+            } catch (_: Throwable) {
+                Toast.makeText(this, "Could not save photo", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 }

@@ -7226,6 +7226,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        try { com.zemachat.ZemaMemoriesHelper.checkAndNotifyToday(getParentActivity()); } catch (Throwable ignore) {}
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
         }
@@ -14026,7 +14027,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             presentFragment(new ChatActivity(args));
         });
         io.add(R.drawable.outline_saved_24, "Football Scores", () -> com.zemachat.SocialBrowserActivity.Companion.open(getParentActivity(), "https://www.sofascore.com"));
-        io.add(R.drawable.outline_saved_24, "Football Scores", () -> com.zemachat.SocialBrowserActivity.Companion.open(getParentActivity(), "https://www.sofascore.com"));
+        io.add(R.drawable.outline_saved_24, "Zema Memories", () -> { android.content.Context ctx = getParentActivity(); if (ctx != null) ctx.startActivity(new android.content.Intent(ctx, com.zemachat.ZemaMemoriesActivity.class)); });
         io.addIf(NekoConfig.showGhostToggleInDrawer, R.drawable.icon_ghost, getString(R.string.GhostMode), () -> {
             presentFragment(new NekoGhostModeActivity());
         });

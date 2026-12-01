@@ -89,7 +89,6 @@ class ZemaGhostActivity : Activity() {
             body.addView(row)
         }
         addToolCard("Chat Lock", "Lock selected chats with Fingerprint or PIN", ZemaChatLockActivity::class.java)
-        addToolCard("Zema Memories", "Private photo & note diary with On This Day", ZemaMemoriesActivity::class.java)
         root.addView(body)
         setContentView(root)
     }
