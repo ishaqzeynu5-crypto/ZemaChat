@@ -67,6 +67,29 @@ class ZemaGhostActivity : Activity() {
         addToggle("Hide Typing Status", "Hide 'typing...' and 'recording...' indicators", ZemaGhostHelper.isHideTyping(this)) { ZemaGhostHelper.setHideTyping(this, it) }
 
         addToggle("Save Deleted Messages & Photos", "Keep text and photos even if deleted by others", ZemaGhostHelper.isKeepDeleted(this)) { ZemaGhostHelper.setKeepDeleted(this, it) }
+        fun addToolCard(title: String, desc: String, target: Class<*>) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundColor(Color.parseColor("#1E1E1E"))
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                lp.bottomMargin = dp(10)
+                layoutParams = lp
+                setOnClickListener { startActivity(android.content.Intent(this@ZemaGhostActivity, target)) }
+            }
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            col.addView(TextView(this).apply { text = title; setTextColor(Color.parseColor("#D4AF37")); textSize = 15f })
+            col.addView(TextView(this).apply { text = desc; setTextColor(Color.parseColor("#BBBBBB")); textSize = 12f })
+            val arrow = TextView(this).apply { text = ">"; setTextColor(Color.parseColor("#D4AF37")); textSize = 18f }
+            row.addView(col); row.addView(arrow)
+            body.addView(row)
+        }
+        addToolCard("Chat Lock", "Lock selected chats with Fingerprint or PIN", ZemaChatLockActivity::class.java)
+        addToolCard("Zema Memories", "Private photo & note diary with On This Day", ZemaMemoriesActivity::class.java)
         root.addView(body)
         setContentView(root)
     }
