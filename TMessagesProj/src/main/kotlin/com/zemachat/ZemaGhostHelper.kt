@@ -7,6 +7,7 @@ import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tgnet.tl.TL_account
 
 object ZemaGhostHelper {
     private const val PREFS = "zema_ghost_prefs"
@@ -25,8 +26,6 @@ object ZemaGhostHelper {
 
     fun setHideOnline(ctx: Context, v: Boolean) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("hide_online", v).apply()
-        // Immediately push offline=true when turned ON (freezes Last Seen at this exact minute),
-        // or offline=false when turned OFF.
         sendStatusNow(offline = v)
     }
 
@@ -48,7 +47,7 @@ object ZemaGhostHelper {
 
     private fun sendStatusNow(offline: Boolean) {
         try {
-            val req = TLRPC.TL_account_updateStatus()
+            val req = TL_account.updateStatus()
             req.offline = offline
             allowOneStatusPacket = true
             ConnectionsManager.getInstance(UserConfig.selectedAccount)
@@ -63,7 +62,7 @@ object ZemaGhostHelper {
         if (obj == null) return false
         val ctx = ApplicationLoader.applicationContext ?: return false
 
-        if (obj is TLRPC.TL_account_updateStatus) {
+        if (obj is TL_account.updateStatus) {
             if (allowOneStatusPacket) {
                 allowOneStatusPacket = false
                 return false
