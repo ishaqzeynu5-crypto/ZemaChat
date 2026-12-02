@@ -3267,6 +3267,34 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         topPanelLayout = null;
 
         ActionBarMenu menu = actionBar.createMenu();
+        android.widget.TextView zemaFlashBtn = new android.widget.TextView(context);
+        zemaFlashBtn.setText("⚡ FlashShare");
+        zemaFlashBtn.setTextColor(0xFFD4AF37);
+        zemaFlashBtn.setTextSize(11f);
+        zemaFlashBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        zemaFlashBtn.setPadding(dp(10), dp(5), dp(10), dp(5));
+        android.graphics.drawable.GradientDrawable gdFm = new android.graphics.drawable.GradientDrawable();
+        gdFm.setColor(0xFF1A1A1A);
+        gdFm.setCornerRadius(dp(14));
+        gdFm.setStroke(dp(1), 0xFFD4AF37);
+        zemaFlashBtn.setBackground(gdFm);
+        zemaFlashBtn.setOnClickListener(v -> {
+            android.content.Context ctx = v.getContext();
+            android.content.Intent launch = ctx.getPackageManager().getLaunchIntentForPackage("com.flashshare.app");
+            if (launch != null) {
+                launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(launch);
+            } else {
+                android.widget.Toast.makeText(ctx, "FlashShare is not installed", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        android.widget.LinearLayout.LayoutParams fsLp = new android.widget.LinearLayout.LayoutParams(
+            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        fsLp.gravity = Gravity.CENTER_VERTICAL;
+        fsLp.rightMargin = dp(4);
+        menu.addView(zemaFlashBtn, fsLp);
         menu.setTranslationX(-dp(5));
         searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true, false);
         searchItem.setOnClickListener(v -> {
@@ -4898,30 +4926,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             v.getContext().startActivity(wi);
         });
         contentView.addView(zemaWaasFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 108, 0, 0, 92));
-        android.widget.TextView zemaFlashShareFab = new android.widget.TextView(context);
-        zemaFlashShareFab.setText("⚡ FlashShare");
-        zemaFlashShareFab.setTextColor(0xFFD4AF37);
-        zemaFlashShareFab.setTextSize(12f);
-        zemaFlashShareFab.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        zemaFlashShareFab.setPadding(dp(12), dp(7), dp(12), dp(7));
-        android.graphics.drawable.GradientDrawable gdF = new android.graphics.drawable.GradientDrawable();
-        gdF.setColor(0xEE1A1A1A);
-        gdF.setCornerRadius(dp(18));
-        gdF.setStroke(dp(1), 0xFFD4AF37);
-        zemaFlashShareFab.setBackground(gdF);
-        zemaFlashShareFab.setElevation(dp(6));
-        zemaFlashShareFab.setOnClickListener(v -> {
-            android.content.Context ctx = v.getContext();
-            android.content.Intent launch = ctx.getPackageManager().getLaunchIntentForPackage("com.flashshare.app");
-            if (launch != null) {
-                launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-                ctx.startActivity(launch);
-            } else {
-                android.widget.Toast.makeText(ctx, "FlashShare is not installed", android.widget.Toast.LENGTH_SHORT).show();
-            }
-        });
-        int fsTop = (int) Math.ceil(AndroidUtilities.statusBarHeight / AndroidUtilities.density) + 60;
-        contentView.addView(zemaFlashShareFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.RIGHT | Gravity.TOP, 0, fsTop, 14, 0));
         contentView.addView(floatingButton3, FragmentFloatingButton.createDefaultLayoutParams());
         floatingButton3.setOnClickListener(v -> {
             if (parentLayout != null && parentLayout.isInPreviewMode()) {
