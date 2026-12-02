@@ -3280,13 +3280,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         zemaFlashBtn.setBackground(gdFm);
         zemaFlashBtn.setOnClickListener(v -> {
             android.content.Context ctx = v.getContext();
-            android.content.Intent launch = ctx.getPackageManager().getLaunchIntentForPackage("com.flashshare.app");
-            if (launch != null) {
-                launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-                ctx.startActivity(launch);
-            } else {
-                android.widget.Toast.makeText(ctx, "FlashShare is not installed", android.widget.Toast.LENGTH_SHORT).show();
-            }
+            android.content.Intent fi = new android.content.Intent(ctx, com.zemachat.ZemaFlashShareActivity.class);
+            fi.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(fi);
         });
         android.widget.LinearLayout.LayoutParams fsLp = new android.widget.LinearLayout.LayoutParams(
             android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
