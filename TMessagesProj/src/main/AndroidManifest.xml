@@ -137,6 +137,7 @@
         <package android:name="com.zhiliaoapp.musically.go" />
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.flashshare.app" />
     </queries>
     <application
         android:name="org.telegram.messenger.ApplicationLoader"

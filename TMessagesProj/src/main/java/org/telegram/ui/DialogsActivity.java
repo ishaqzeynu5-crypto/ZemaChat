@@ -4898,6 +4898,30 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             v.getContext().startActivity(wi);
         });
         contentView.addView(zemaWaasFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 108, 0, 0, 92));
+        android.widget.TextView zemaFlashShareFab = new android.widget.TextView(context);
+        zemaFlashShareFab.setText("⚡ FlashShare");
+        zemaFlashShareFab.setTextColor(0xFFD4AF37);
+        zemaFlashShareFab.setTextSize(12f);
+        zemaFlashShareFab.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        zemaFlashShareFab.setPadding(dp(12), dp(7), dp(12), dp(7));
+        android.graphics.drawable.GradientDrawable gdF = new android.graphics.drawable.GradientDrawable();
+        gdF.setColor(0xEE1A1A1A);
+        gdF.setCornerRadius(dp(18));
+        gdF.setStroke(dp(1), 0xFFD4AF37);
+        zemaFlashShareFab.setBackground(gdF);
+        zemaFlashShareFab.setElevation(dp(6));
+        zemaFlashShareFab.setOnClickListener(v -> {
+            android.content.Context ctx = v.getContext();
+            android.content.Intent launch = ctx.getPackageManager().getLaunchIntentForPackage("com.flashshare.app");
+            if (launch != null) {
+                launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(launch);
+            } else {
+                android.widget.Toast.makeText(ctx, "FlashShare is not installed", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        int fsTop = (int) Math.ceil(AndroidUtilities.statusBarHeight / AndroidUtilities.density) + 60;
+        contentView.addView(zemaFlashShareFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.RIGHT | Gravity.TOP, 0, fsTop, 14, 0));
         contentView.addView(floatingButton3, FragmentFloatingButton.createDefaultLayoutParams());
         floatingButton3.setOnClickListener(v -> {
             if (parentLayout != null && parentLayout.isInPreviewMode()) {
