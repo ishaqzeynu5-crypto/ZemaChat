@@ -157,7 +157,7 @@ android {
     splits {
 
         abi {
-            if (targetTask.contains("fdroid")) {
+            if (targetTask.contains("fdroid") || targetTask.contains("bundle")) {
                 enable false
                 universalApk true
             } else {

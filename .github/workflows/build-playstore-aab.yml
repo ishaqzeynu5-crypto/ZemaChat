@@ -1,0 +1,45 @@
+name: Build Play Store AAB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - run: git checkout d4cba26 -- TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          validate-wrappers: false
+      - name: Setup keystore and API secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          ALIAS_NAME: ${{ secrets.ALIAS_NAME }}
+          ALIAS_PASS: ${{ secrets.ALIAS_PASS }}
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > TMessagesProj/release.keystore
+          printf "KEYSTORE_PASS=%s\nALIAS_NAME=%s\nALIAS_PASS=%s\nTELEGRAM_APP_ID=%s\nTELEGRAM_APP_HASH=%s\n" "$KEYSTORE_PASS" "$ALIAS_NAME" "$ALIAS_PASS" "$TG_API_ID" "$TG_API_HASH" > local.properties
+      - run: chmod +x gradlew
+      - run: ./gradlew :TMessagesProj:bundleRelease --no-daemon
+      - name: Pick signed Play Store AAB
+        run: |
+          mkdir -p release_out
+          AAB=$(find . -path '*/build/outputs/bundle/*' -name '*.aab' | head -n 1)
+          echo "Selected AAB: $AAB"
+          cp "$AAB" release_out/ZemaChat.aab
+          ls -lh release_out/ZemaChat.aab
+      - uses: actions/upload-artifact@v6
+        with:
+          name: zema-playstore-aab
+          path: release_out/ZemaChat.aab
