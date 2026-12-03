@@ -353,7 +353,7 @@ class SocialBrowserActivity : Activity() {
 
     private fun loadShortcuts() {
         shortcuts.clear()
-        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val prefs = getSharedPreferences((PREFS_NAME).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, MODE_PRIVATE)
         val raw = prefs.getString(KEY_SHORTCUTS, null)
         if (raw != null) {
             try {
@@ -388,7 +388,7 @@ class SocialBrowserActivity : Activity() {
         shortcuts.forEach {
             arr.put(JSONObject().put("name", it.name).put("url", it.url))
         }
-        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        getSharedPreferences((PREFS_NAME).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, MODE_PRIVATE)
             .edit()
             .putString(KEY_SHORTCUTS, arr.toString())
             .apply()

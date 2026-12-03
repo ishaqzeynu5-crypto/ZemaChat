@@ -22,7 +22,7 @@ object QuickRepliesHelper {
     }
 
     fun loadTemplates(context: Context): MutableList<Template> {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = context.getSharedPreferences((PREFS_NAME).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)
         val raw = prefs.getString(KEY_TEMPLATES, null)
         val list = mutableListOf<Template>()
         if (raw == null) {
@@ -52,7 +52,7 @@ object QuickRepliesHelper {
             o.put("text", item.text)
             arr.put(o)
         }
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_TEMPLATES, arr.toString()).apply()
+        context.getSharedPreferences((PREFS_NAME).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).edit().putString(KEY_TEMPLATES, arr.toString()).apply()
     }
 
     @JvmStatic

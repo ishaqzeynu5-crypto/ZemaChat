@@ -20,19 +20,19 @@ object WatermarkHelper {
 
     @JvmStatic
     fun isEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
+        context.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
 
     fun getText(context: Context): String =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TEXT, "") ?: ""
+        context.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getString(KEY_TEXT, "") ?: ""
 
     fun getPosition(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_POSITION, 0)
+        context.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getInt(KEY_POSITION, 0)
 
     fun getSize(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_SIZE, 50)
+        context.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getInt(KEY_SIZE, 50)
 
     fun getOpacity(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_OPACITY, 70)
+        context.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getInt(KEY_OPACITY, 70)
 
     fun getLogoFile(context: Context): File = File(context.filesDir, LOGO_FILENAME)
 
@@ -44,7 +44,7 @@ object WatermarkHelper {
         size: Int,
         opacity: Int
     ) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_ENABLED, enabled)
             .putString(KEY_TEXT, text.trim())
             .putInt(KEY_POSITION, position.coerceIn(0, 4))

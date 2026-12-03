@@ -16,33 +16,33 @@ object ZemaGhostHelper {
     private var allowOneStatusPacket = false
 
     fun isHideOnline(ctx: Context): Boolean =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hide_online", false)
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getBoolean("hide_online", false)
 
     fun isHideRead(ctx: Context): Boolean =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hide_read", false)
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getBoolean("hide_read", false)
 
     fun isHideTyping(ctx: Context): Boolean =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hide_typing", false)
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getBoolean("hide_typing", false)
 
     fun setHideOnline(ctx: Context, v: Boolean) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("hide_online", v).apply()
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).edit().putBoolean("hide_online", v).apply()
         sendStatusNow(offline = v)
     }
 
     fun setHideRead(ctx: Context, v: Boolean) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("hide_read", v).apply()
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).edit().putBoolean("hide_read", v).apply()
     }
 
     fun setHideTyping(ctx: Context, v: Boolean) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("hide_typing", v).apply()
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).edit().putBoolean("hide_typing", v).apply()
     }
 
     @JvmStatic
     fun isKeepDeleted(ctx: Context?): Boolean =
-        ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.getBoolean("keep_deleted", true) ?: false
+        ctx?.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)?.getBoolean("keep_deleted", true) ?: false
 
     fun setKeepDeleted(ctx: Context, v: Boolean) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("keep_deleted", v).apply()
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).edit().putBoolean("keep_deleted", v).apply()
     }
 
     private fun sendStatusNow(offline: Boolean) {

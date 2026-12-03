@@ -31,11 +31,11 @@ object ZemaMemoriesHelper {
 
     @JvmStatic
     fun isAutoSave(ctx: Context): Boolean =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_AUTO_SAVE, true)
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getBoolean(KEY_AUTO_SAVE, true)
 
     @JvmStatic
     fun setAutoSave(ctx: Context, enabled: Boolean) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_AUTO_SAVE, enabled).apply()
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).edit().putBoolean(KEY_AUTO_SAVE, enabled).apply()
     }
 
     fun hasMediaPermission(ctx: Context): Boolean {
@@ -48,12 +48,12 @@ object ZemaMemoriesHelper {
     }
 
     fun loadSaved(ctx: Context): JSONArray {
-        val raw = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LIST, "[]") ?: "[]"
+        val raw = ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getString(KEY_LIST, "[]") ?: "[]"
         return try { JSONArray(raw) } catch (_: Throwable) { JSONArray() }
     }
 
     fun saveList(ctx: Context, arr: JSONArray) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LIST, arr.toString()).apply()
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).edit().putString(KEY_LIST, arr.toString()).apply()
     }
 
     @JvmStatic
@@ -138,7 +138,7 @@ object ZemaMemoriesHelper {
         try {
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
             val mmdd = today.substring(5)
-            val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val prefs = ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)
             if (prefs.getString(KEY_LAST_NOTIFY, "") == today) return
 
             var count = findGalleryOnThisDay(ctx).size

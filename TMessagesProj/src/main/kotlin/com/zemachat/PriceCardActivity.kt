@@ -18,7 +18,7 @@ import android.widget.Toast
 class PriceCardActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val prefs = getSharedPreferences("zema_price_card", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences(("zema_price_card").toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#121212"))

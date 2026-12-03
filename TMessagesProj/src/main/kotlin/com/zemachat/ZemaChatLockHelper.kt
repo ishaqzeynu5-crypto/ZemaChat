@@ -53,13 +53,13 @@ object ZemaChatLockHelper {
     @JvmStatic
     fun isLocked(ctx: Context?, dialogId: Long): Boolean {
         if (ctx == null || dialogId == 0L) return false
-        val set = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val set = ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)
             .getStringSet(KEY_LOCKED_IDS, emptySet()) ?: emptySet()
         return set.contains(dialogId.toString())
     }
 
     fun getLockedIds(ctx: Context): MutableSet<String> {
-        val raw = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)
             .getStringSet(KEY_LOCKED_IDS, emptySet()) ?: emptySet()
         return raw.toMutableSet()
     }
@@ -67,23 +67,23 @@ object ZemaChatLockHelper {
     fun setLocked(ctx: Context, dialogId: Long, locked: Boolean) {
         val set = getLockedIds(ctx)
         if (locked) set.add(dialogId.toString()) else set.remove(dialogId.toString())
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)
             .edit().putStringSet(KEY_LOCKED_IDS, set).apply()
     }
 
     fun getPin(ctx: Context): String =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PIN, "0000") ?: "0000"
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getString(KEY_PIN, "0000") ?: "0000"
 
     fun setPin(ctx: Context, pin: String) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)
             .edit().putString(KEY_PIN, pin).apply()
     }
 
     fun isUseBiometric(ctx: Context): Boolean =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_USE_BIOMETRIC, true)
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE).getBoolean(KEY_USE_BIOMETRIC, true)
 
     fun setUseBiometric(ctx: Context, use: Boolean) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        ctx.getSharedPreferences((PREFS).toString() + "_acc" + org.telegram.messenger.UserConfig.selectedAccount, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_USE_BIOMETRIC, use).apply()
     }
 
