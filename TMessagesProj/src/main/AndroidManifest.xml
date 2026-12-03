@@ -890,6 +890,5 @@
         <activity android:name="com.zemachat.ZemaGhostActivity" android:exported="false" android:label="Zema Ghost Mode" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <activity android:name="com.zemachat.ZemaChatLockActivity" android:exported="false" android:label="Chat Lock" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <activity android:name="com.zemachat.ZemaMemoriesActivity" android:exported="false" android:label="Zema Memories" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
-        <activity android:name="com.zemachat.ZemaFlashShareActivity" android:exported="false" android:label="Zema FlashShare" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

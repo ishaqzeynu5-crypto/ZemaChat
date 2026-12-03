@@ -3268,7 +3268,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         ActionBarMenu menu = actionBar.createMenu();
         menu.setTranslationX(-dp(5));
-        searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true, false);
+        searchItem = menu.addItem(0, new android.graphics.drawable.ColorDrawable(0)).setIsSearchField(true, false); searchItem.setClickable(false); searchItem.setEnabled(false);
         searchItem.setOnClickListener(v -> {
             showSearch(true, false, true);
             fragmentSearchFieldWatcher.toggleSearch(true);
@@ -3515,6 +3515,36 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
+        android.widget.TextView zemaFlashBtn = new android.widget.TextView(context);
+        zemaFlashBtn.setText("⚡ FlashShare");
+        zemaFlashBtn.setTextColor(0xFFD4AF37);
+        zemaFlashBtn.setTextSize(12f);
+        zemaFlashBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        zemaFlashBtn.setPadding(dp(11), dp(6), dp(11), dp(6));
+        android.graphics.drawable.GradientDrawable gdFm = new android.graphics.drawable.GradientDrawable();
+        gdFm.setColor(0xFF1A1A1A);
+        gdFm.setCornerRadius(dp(16));
+        gdFm.setStroke(dp(1), 0xFFD4AF37);
+        zemaFlashBtn.setBackground(gdFm);
+        zemaFlashBtn.setOnClickListener(v -> {
+            android.content.Context ctx = v.getContext();
+            android.content.Intent launch = ctx.getPackageManager().getLaunchIntentForPackage("com.flashshare.app");
+            if (launch != null) {
+                launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(launch);
+            } else {
+                try {
+                    android.content.Intent market = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=com.flashshare.app"));
+                    market.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    ctx.startActivity(market);
+                } catch (Throwable t) {
+                    android.content.Intent web = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=com.flashshare.app"));
+                    web.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    ctx.startActivity(web);
+                }
+            }
+        });
+        actionBar.addView(zemaFlashBtn, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, 52, 12));
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
             optionsItem.setOnClickListener(v -> {
                 getContactsController().loadGlobalPrivacySetting();
@@ -4898,26 +4928,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             v.getContext().startActivity(wi);
         });
         contentView.addView(zemaWaasFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 108, 0, 0, 92));
-        android.widget.TextView zemaFlashBtn = new android.widget.TextView(context);
-        zemaFlashBtn.setText("⚡ FlashShare");
-        zemaFlashBtn.setTextColor(0xFFD4AF37);
-        zemaFlashBtn.setTextSize(12f);
-        zemaFlashBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        zemaFlashBtn.setPadding(dp(11), dp(6), dp(11), dp(6));
-        android.graphics.drawable.GradientDrawable gdFm = new android.graphics.drawable.GradientDrawable();
-        gdFm.setColor(0xFF1A1A1A);
-        gdFm.setCornerRadius(dp(16));
-        gdFm.setStroke(dp(1), 0xFFD4AF37);
-        zemaFlashBtn.setBackground(gdFm);
-        zemaFlashBtn.setElevation(dp(6));
-        zemaFlashBtn.setOnClickListener(v -> {
-            android.content.Context ctx = v.getContext();
-            android.content.Intent fi = new android.content.Intent(ctx, com.zemachat.ZemaFlashShareActivity.class);
-            fi.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-            ctx.startActivity(fi);
-        });
-        int fsTopBar = (int) Math.ceil(AndroidUtilities.statusBarHeight / AndroidUtilities.density) + 11;
-        contentView.addView(zemaFlashBtn, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.RIGHT | Gravity.TOP, 0, fsTopBar, 54, 0));
         contentView.addView(floatingButton3, FragmentFloatingButton.createDefaultLayoutParams());
         floatingButton3.setOnClickListener(v -> {
             if (parentLayout != null && parentLayout.isInPreviewMode()) {
