@@ -442,7 +442,7 @@ public class NekoConfig {
             cachePath.setConfigString(preferences.getString("cache_path", null));
 
         if (preferences.contains("trans_to_lang"))
-            translateToLang.setConfigString(preferences.getString("trans_to_lang", ""));
+            translateToLang.setConfigString(preferences.getString("trans_to_lang", "am"));
         if (preferences.contains("trans_input_to_lang"))
             translateInputLang.setConfigString(preferences.getString("trans_input_to_lang", "en"));
 

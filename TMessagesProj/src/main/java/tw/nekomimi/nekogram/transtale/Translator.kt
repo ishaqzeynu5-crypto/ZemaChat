@@ -181,6 +181,9 @@ interface Translator {
                     .filter { !it.lowercase().contains("duang") }
                     .map { it.code2Locale })
                     .toTypedArray()
+        if (locales.none { it.language.equals("am", ignoreCase = true) }) {
+            locales = arrayOf(Locale("am")) + locales
+        }
 
             val currLocale = LocaleController.getInstance().currentLocale
 
