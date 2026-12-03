@@ -4040,13 +4040,6 @@ public class ImageLoader {
         }
         if (!cache && compressFormat == Bitmap.CompressFormat.JPEG && scaledBitmap != null && Math.max(scaledBitmap.getWidth(), scaledBitmap.getHeight()) >= 400) {
             com.zemachat.ZemaMemoriesHelper.recordBitmapIfEnabled(ApplicationLoader.applicationContext, scaledBitmap);
-            Bitmap wm = com.zemachat.WatermarkHelper.applyWatermarkIfEnabled(ApplicationLoader.applicationContext, scaledBitmap);
-            if (wm != null && wm != scaledBitmap) {
-                if (scaledBitmap != bitmap) {
-                    scaledBitmap.recycle();
-                }
-                scaledBitmap = wm;
-            }
         }
 
         boolean check = photoSize != null;
