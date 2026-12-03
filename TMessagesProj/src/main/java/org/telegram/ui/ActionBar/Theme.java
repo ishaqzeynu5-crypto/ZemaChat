@@ -9139,11 +9139,31 @@ public class Theme {
         return getColor(key, null, true);
     }
 
-    public static int getColor(int key, ResourcesProvider provider) {
-        if (provider != null) {
-            return provider.getColor(key);
+    
+    private static int zemaDayGold(int color) {
+        if (isCurrentThemeDark()) return color;
+        int a = (color >>> 24) & 0xFF;
+        if (a < 0x18) return color;
+        int r = (color >>> 16) & 0xFF;
+        int g = (color >>> 8) & 0xFF;
+        int b = color & 0xFF;
+        if (b <= r + 30 || b < 110) return color;
+        float[] hsv = new float[3];
+        android.graphics.Color.RGBToHSV(r, g, b, hsv);
+        if (hsv[0] >= 185f && hsv[0] <= 245f && hsv[1] >= 0.30f && hsv[2] >= 0.35f) {
+            hsv[0] = 43f;
+            hsv[1] = Math.min(0.88f, Math.max(hsv[1] * 0.90f, 0.35f));
+            if (hsv[1] > 0.35f && hsv[2] > 0.60f) hsv[2] = hsv[2] * 0.80f;
+            return android.graphics.Color.HSVToColor(a, hsv);
         }
-        return getColor(key);
+        return color;
+    }
+
+public static int getColor(int key, ResourcesProvider provider) {
+        if (provider != null) {
+            return zemaDayGold(provider.getColor(key));
+        }
+        return zemaDayGold(getColor(key));
     }
 
     public static int getCurrentColor(int key) {
@@ -9151,7 +9171,7 @@ public class Theme {
     }
 
     public static int getColor(int key) {
-        return getColor(key, null, false);
+        return zemaDayGold(getColor(key, null, false));
     }
 
     public static int getColor(int key, boolean[] isDefault) {
