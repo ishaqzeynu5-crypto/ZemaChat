@@ -181,8 +181,10 @@ interface Translator {
                     .filter { !it.lowercase().contains("duang") }
                     .map { it.code2Locale })
                     .toTypedArray()
-        if (locales.none { it.language.equals("am", ignoreCase = true) }) {
-            locales = arrayOf(Locale("am")) + locales
+        val ethLocales = listOf(Locale("am"), Locale("om"), Locale("ti"))
+            .filter { eth -> locales.none { it.language.equals(eth.language, ignoreCase = true) } }
+        if (ethLocales.isNotEmpty()) {
+            locales = ethLocales.toTypedArray() + locales
         }
 
             val currLocale = LocaleController.getInstance().currentLocale
