@@ -1303,8 +1303,7 @@ public class StoriesController {
             req.peer = MessagesController.getInstance(currentAccount).getInputPeer(dialogId);
             req.max_id = storyItem.id;
             if (NaConfig.INSTANCE.getDisableSendReadStories().Bool()) return true;
-            ConnectionsManager.getInstance(currentAccount).sendRequest(req, null);
-            NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.storiesReadUpdated);
+            com.zemachat.ZemaStoryPromptHelper.handleStoryRead(currentAccount, dialogId, req);
             return true;
         }
         return false;
