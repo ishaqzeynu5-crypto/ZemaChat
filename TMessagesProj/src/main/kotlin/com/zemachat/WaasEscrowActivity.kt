@@ -16,6 +16,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -62,6 +63,22 @@ class WaasEscrowActivity : Activity() {
             settings.userAgentString = settings.userAgentString + " ZemaChatWaas/2.0"
 
             webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                view?.evaluateJavascript("""
+                    (function(){
+                      if (!navigator.share && window.AndroidShare) {
+                        navigator.share = function(d) {
+                          var t = (d && d.text) ? String(d.text) : '';
+                          var u = (d && d.url) ? String(d.url) : '';
+                          var msg = (t && u && t.indexOf(u) === -1) ? (t + ' ' + u) : (t || u || (d && d.title) || '');
+                          window.AndroidShare.share(msg);
+                          return Promise.resolve();
+                        };
+                      }
+                    })();
+                """.trimIndent(), null)
+            }
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val url = request?.url ?: return false
                     val scheme = url.scheme?.lowercase() ?: ""
@@ -107,6 +124,20 @@ class WaasEscrowActivity : Activity() {
         ZemaInsetsHelper.applySystemBarPadding(this)
 
         val startUrl = intent?.getStringExtra("waas_url")?.takeIf { it.startsWith("https://") } ?: BASE_URL
+        
+        webView.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun share(text: String) {
+                runOnUiThread {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    startActivity(Intent.createChooser(intent, "Share Buyer Link / ለገዢ ላክ"))
+                }
+            }
+        }, "AndroidShare")
+
         webView.loadUrl(startUrl)
     }
 
