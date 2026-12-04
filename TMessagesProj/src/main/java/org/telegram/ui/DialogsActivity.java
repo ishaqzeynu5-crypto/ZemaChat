@@ -4928,6 +4928,30 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             v.getContext().startActivity(wi);
         });
         contentView.addView(zemaWaasFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 108, 0, 0, 92));
+        int zemaInitNav = org.telegram.messenger.AndroidUtilities.navigationBarHeight;
+        for (android.view.View zv : new android.view.View[]{zemaSocialFab, zemaWaasFab}) {
+            android.view.ViewGroup.MarginLayoutParams zlp = (android.view.ViewGroup.MarginLayoutParams) zv.getLayoutParams();
+            if (zlp != null) {
+                zlp.bottomMargin = dp(96) + zemaInitNav;
+                zv.setLayoutParams(zlp);
+            }
+            zv.setOnApplyWindowInsetsListener((v, insets) -> {
+                int navB = android.os.Build.VERSION.SDK_INT >= 30
+                        ? insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
+                        : insets.getSystemWindowInsetBottom();
+                navB = Math.max(navB, org.telegram.messenger.AndroidUtilities.navigationBarHeight);
+                android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+                if (lp != null) {
+                    int target = dp(96) + navB;
+                    if (lp.bottomMargin != target) {
+                        lp.bottomMargin = target;
+                        v.setLayoutParams(lp);
+                    }
+                }
+                return insets;
+            });
+            zv.requestApplyInsets();
+        }
         contentView.addView(floatingButton3, FragmentFloatingButton.createDefaultLayoutParams());
         floatingButton3.setOnClickListener(v -> {
             if (parentLayout != null && parentLayout.isInPreviewMode()) {
