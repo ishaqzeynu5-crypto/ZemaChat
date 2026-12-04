@@ -126,6 +126,7 @@ class ZemaMemoriesActivity : Activity() {
         body.addView(contentBox)
         root.addView(body)
         setContentView(root)
+        ZemaInsetsHelper.applySystemBarPadding(this)
         refreshMemories()
     }
 

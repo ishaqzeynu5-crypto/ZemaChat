@@ -131,6 +131,7 @@ class SocialBrowserActivity : Activity() {
         root.addView(webView)
 
         setContentView(root)
+        ZemaInsetsHelper.applySystemBarPadding(this)
         renderShortcuts()
 
         val initialUrl = intent.getStringExtra(EXTRA_URL) ?: "https://www.google.com"

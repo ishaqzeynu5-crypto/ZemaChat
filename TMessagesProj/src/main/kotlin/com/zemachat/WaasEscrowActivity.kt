@@ -104,6 +104,7 @@ class WaasEscrowActivity : Activity() {
 
         root.addView(webView)
         setContentView(root)
+        ZemaInsetsHelper.applySystemBarPadding(this)
 
         val startUrl = intent?.getStringExtra("waas_url")?.takeIf { it.startsWith("https://") } ?: BASE_URL
         webView.loadUrl(startUrl)

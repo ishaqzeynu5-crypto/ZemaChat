@@ -142,6 +142,7 @@ class ZemaChatLockActivity : Activity() {
             addView(root)
         }
         setContentView(scroll)
+        ZemaInsetsHelper.applySystemBarPadding(this)
     }
 
     private fun renderChats() {

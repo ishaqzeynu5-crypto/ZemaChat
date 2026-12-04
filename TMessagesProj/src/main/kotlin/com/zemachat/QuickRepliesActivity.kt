@@ -45,6 +45,7 @@ class QuickRepliesActivity : Activity() {
             addView(listContainer)
         })
         setContentView(root)
+        ZemaInsetsHelper.applySystemBarPadding(this)
         renderList()
     }
 

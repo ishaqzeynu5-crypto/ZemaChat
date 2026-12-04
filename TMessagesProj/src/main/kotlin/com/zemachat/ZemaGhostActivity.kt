@@ -91,6 +91,7 @@ class ZemaGhostActivity : Activity() {
         addToolCard("Chat Lock", "Lock selected chats with Fingerprint or PIN", ZemaChatLockActivity::class.java)
         root.addView(body)
         setContentView(root)
+        ZemaInsetsHelper.applySystemBarPadding(this)
     }
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 }

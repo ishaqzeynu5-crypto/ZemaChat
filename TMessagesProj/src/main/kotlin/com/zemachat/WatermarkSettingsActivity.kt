@@ -219,6 +219,7 @@ class WatermarkSettingsActivity : Activity() {
             addView(root)
         }
         setContentView(scroll)
+        ZemaInsetsHelper.applySystemBarPadding(this)
     }
 
     @Suppress("DEPRECATION")

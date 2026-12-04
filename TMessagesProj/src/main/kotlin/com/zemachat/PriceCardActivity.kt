@@ -116,6 +116,7 @@ class PriceCardActivity : Activity() {
         form.addView(copyBtn); form.addView(sendBtn)
         root.addView(ScrollView(this).apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f); addView(form) })
         setContentView(root)
+        ZemaInsetsHelper.applySystemBarPadding(this)
     }
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 }
