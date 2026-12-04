@@ -533,6 +533,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean canShowStoryHint;
     private boolean storyHintShown;
     private FragmentFloatingButton floatingButton3;
+    private android.widget.TextView zemaSocialFab;
+    private android.widget.TextView zemaWaasFab;
     private FragmentFloatingButton floatingButtonStories;
     private ButtonWithCounterView addChatsToCommunityButton;
     private ChatActivityFadeView communityBottomFadeView;
@@ -4897,7 +4899,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         contentView.addView(floatingButtonStories, FragmentFloatingButton.createSubButtonLayoutParams());
 
         floatingButton3 = new FragmentFloatingButton(context, resourceProvider);
-        android.widget.TextView zemaSocialFab = new android.widget.TextView(context);
+        zemaSocialFab = new android.widget.TextView(context);
         zemaSocialFab.setText("Social");
         zemaSocialFab.setTextColor(0xFFD4AF37);
         zemaSocialFab.setTextSize(14f);
@@ -4910,8 +4912,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         zemaSocialFab.setBackground(gd);
         zemaSocialFab.setElevation(dp(4));
         zemaSocialFab.setOnClickListener(v -> com.zemachat.SocialBrowserActivity.Companion.open(v.getContext(), null));
-        contentView.addView(zemaSocialFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 16, 0, 0, 92));
-        android.widget.TextView zemaWaasFab = new android.widget.TextView(context);
+        contentView.addView(zemaSocialFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 16, 0, 0, 16));
+        zemaWaasFab = new android.widget.TextView(context);
         zemaWaasFab.setText("Waas");
         zemaWaasFab.setTextColor(0xFF121212);
         zemaWaasFab.setTextSize(14f);
@@ -4927,31 +4929,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             wi.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             v.getContext().startActivity(wi);
         });
-        contentView.addView(zemaWaasFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 108, 0, 0, 92));
-        int zemaInitNav = org.telegram.messenger.AndroidUtilities.navigationBarHeight;
-        for (android.view.View zv : new android.view.View[]{zemaSocialFab, zemaWaasFab}) {
-            android.view.ViewGroup.MarginLayoutParams zlp = (android.view.ViewGroup.MarginLayoutParams) zv.getLayoutParams();
-            if (zlp != null) {
-                zlp.bottomMargin = dp(96) + zemaInitNav;
-                zv.setLayoutParams(zlp);
-            }
-            zv.setOnApplyWindowInsetsListener((v, insets) -> {
-                int navB = android.os.Build.VERSION.SDK_INT >= 30
-                        ? insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
-                        : insets.getSystemWindowInsetBottom();
-                navB = Math.max(navB, org.telegram.messenger.AndroidUtilities.navigationBarHeight);
-                android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
-                if (lp != null) {
-                    int target = dp(96) + navB;
-                    if (lp.bottomMargin != target) {
-                        lp.bottomMargin = target;
-                        v.setLayoutParams(lp);
-                    }
-                }
-                return insets;
-            });
-            zv.requestApplyInsets();
-        }
+        contentView.addView(zemaWaasFab, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 108, 0, 0, 16));
         contentView.addView(floatingButton3, FragmentFloatingButton.createDefaultLayoutParams());
         floatingButton3.setOnClickListener(v -> {
             if (parentLayout != null && parentLayout.isInPreviewMode()) {
@@ -9136,6 +9114,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         if (floatingButton3 != null) {
             floatingButton3.setTranslationY(baseTranslationY);
+        if (zemaSocialFab != null) {
+            zemaSocialFab.setTranslationY(baseTranslationY);
+        }
+        if (zemaWaasFab != null) {
+            zemaWaasFab.setTranslationY(baseTranslationY);
+        }
         }
         if (floatingButtonStories != null) {
             floatingButtonStories.setTranslationY(baseTranslationY - dp(52));
