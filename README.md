@@ -11,7 +11,8 @@ Custom Android Telegram client (`com.zemachat.app`) with a Black & Gold theme.
 - **Data Saver**: Low mobile data auto-download preset by default
 
 ## Links
-- **Telegram Channel**: https://t.me/mameethiopia
+- **Telegram Channel**: https://t.me/zemachat1
+- **Support**: https://t.me/waasescrow
 - **Contact**: @ethiomenbrand (https://t.me/ethiomenbrand)
 - **GitHub**: https://github.com/ishaqzeynu5-crypto/ZemaChat
 - **Releases**: https://github.com/ishaqzeynu5-crypto/ZemaChat/releases

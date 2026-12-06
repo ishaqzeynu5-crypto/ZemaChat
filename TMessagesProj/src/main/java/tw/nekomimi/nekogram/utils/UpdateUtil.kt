@@ -10,8 +10,8 @@ import org.telegram.ui.ActionBar.AlertDialog
 
 object UpdateUtil {
 
-    const val channelUsername = "mameethiopia"
-    const val channelUsernameTips = "mameethiopia"
+    const val channelUsername = "zemachat1"
+    const val channelUsernameTips = "zemachat1"
     const val wikiUrl = "https://na-wiki.xtaolabs.com"
 
     @JvmStatic
