@@ -16268,6 +16268,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
     private static int getUpdatePts(TLRPC.Update update) {
         if (update instanceof TL_update.TL_updateDeleteMessages) {
+                if (com.zemachat.ZemaGhostHelper.isKeepDeleted(ApplicationLoader.applicationContext)) { continue; }
             return ((TL_update.TL_updateDeleteMessages) update).pts;
         } else if (update instanceof TL_update.TL_updateNewChannelMessage) {
             return ((TL_update.TL_updateNewChannelMessage) update).pts;
@@ -16284,6 +16285,7 @@ public class MessagesController extends BaseController implements NotificationCe
         } else if (update instanceof TL_update.TL_updateChannelWebPage) {
             return ((TL_update.TL_updateChannelWebPage) update).pts;
         } else if (update instanceof TL_update.TL_updateDeleteChannelMessages) {
+                if (com.zemachat.ZemaGhostHelper.isKeepDeleted(ApplicationLoader.applicationContext)) { continue; }
             return ((TL_update.TL_updateDeleteChannelMessages) update).pts;
         } else if (update instanceof TL_update.TL_updateEditChannelMessage) {
             return ((TL_update.TL_updateEditChannelMessage) update).pts;

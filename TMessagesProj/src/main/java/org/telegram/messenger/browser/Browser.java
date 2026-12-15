@@ -306,6 +306,14 @@ public class Browser {
     }
 
     public static void openUrl(final Context context, Uri uri, final boolean allowCustom, boolean tryTelegraph, Progress inCaseLoading) {
+        String zemaUrl = uri != null ? uri.toString() : null;
+        if (context != null && zemaUrl != null && com.zemachat.WatchHereHelper.isWatchableVideoLink(zemaUrl)) {
+            final String fUrl = zemaUrl;
+            final android.content.Context fCtx = context;
+            if (com.zemachat.WatchHereHelper.showWatchHereDialog(fCtx, fUrl, () -> openUrl(fCtx, android.net.Uri.parse(fUrl), allowCustom, tryTelegraph, inCaseLoading))) {
+                return;
+            }
+        }
         openUrl(context, uri, allowCustom, tryTelegraph, false, inCaseLoading, null, false, true, false);
     }
 
