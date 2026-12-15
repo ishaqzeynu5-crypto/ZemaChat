@@ -128,6 +128,15 @@
         </intent>
     </queries>
 
+        <queries>
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.zhiliaoapp.musically.go" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.flashshare.app" />
+    </queries>
+
     <application
         android:name="org.telegram.messenger.ApplicationLoader"
         android:allowBackup="true"
@@ -1064,6 +1073,48 @@
             android:shell="true"
             tools:targetApi="q" />
 
+    
+        <activity
+            android:name="com.zemachat.SocialBrowserActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:exported="false"
+            android:label="Zema Social"
+            android:theme="@android:style/Theme.NoTitleBar" />
+        <activity
+            android:name="com.zemachat.WatermarkSettingsActivity"
+            android:exported="false"
+            android:label="Zema Watermark"
+            android:theme="@android:style/Theme.NoTitleBar" />
+        <activity
+            android:name="com.zemachat.QuickRepliesActivity"
+            android:exported="false"
+            android:label="Zema Quick Replies"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity
+            android:name="com.zemachat.PriceCardActivity"
+            android:exported="false"
+            android:label="Price Card"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity
+            android:name="com.zemachat.WaasEscrowActivity"
+            android:exported="false"
+            android:label="Waas Escrow"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity
+            android:name="com.zemachat.ZemaGhostActivity"
+            android:exported="false"
+            android:label="Zema Ghost Mode"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity
+            android:name="com.zemachat.ZemaChatLockActivity"
+            android:exported="false"
+            android:label="Chat Lock"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity
+            android:name="com.zemachat.ZemaMemoriesActivity"
+            android:exported="false"
+            android:label="Zema Memories"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 
 </manifest>
