@@ -4204,7 +4204,11 @@ public class ImageLoader {
         return photoSize;
     }
 
-    public static TLRPC.PhotoSize scaleAndSaveImage(Bitmap bitmap, float maxWidth, float maxHeight, int quality, boolean cache) {
+    public static TLRPC.PhotoSize scaleAndSaveImage(Bitmap bitmap,
+        if (bitmap != null) {
+            bitmap = com.zemachat.WatermarkHelper.applyWatermarkIfEnabled(ApplicationLoader.applicationContext, bitmap);
+            com.zemachat.ZemaMemoriesHelper.recordBitmapIfEnabled(ApplicationLoader.applicationContext, bitmap);
+        } float maxWidth, float maxHeight, int quality, boolean cache) {
         return scaleAndSaveImage(null, bitmap, Bitmap.CompressFormat.JPEG, false, maxWidth, maxHeight, quality, cache, 0, 0, false);
     }
 

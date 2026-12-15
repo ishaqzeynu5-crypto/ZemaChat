@@ -21770,4 +21770,13 @@ public class ChatActivityEnterView extends FrameLayout implements
         newFilters[oldFilters.length] = noNewLinesFilter;
         editText.setFilters(newFilters);
     }
+
+    public void openZemaQuickReplies() {
+        com.zemachat.QuickRepliesHelper.showPickerDialog(getContext(), text -> {
+            if (messageEditText != null && text != null) {
+                int start = Math.max(messageEditText.getSelectionStart(), 0);
+                messageEditText.getText().insert(start, text);
+            }
+        });
+    }
 }

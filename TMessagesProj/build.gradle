@@ -246,7 +246,7 @@ android {
     buildToolsVersion '36.0.0'
     ndkVersion rootProject.ext.ndkVersion // 27.2.12479018
 
-    defaultConfig.applicationId = "xyz.nextalone.nagram"
+    defaultConfig.applicationId = "com.zemachat.app"
 
     sourceSets {
 
@@ -293,7 +293,7 @@ android {
     splits {
 
         abi {
-            if (targetTask.contains("fdroid")) {
+            if (targetTask.contains("fdroid") || targetTask.contains("bundle")) {
                 enable false
                 universalApk true
             } else {
@@ -431,7 +431,7 @@ android {
 androidComponents {
     onVariants(selector().all()) { variant ->
         variant.outputs.forEach { output ->
-            String first = String.format("Nagram-v%s(%s)", verName, verCode)
+            String first = String.format("ZemaChat-v%s(%s)", verName, verCode)
             output.outputFileName.set(
                     output.outputFileName.get()
                             .replace("TMessagesProj", first)

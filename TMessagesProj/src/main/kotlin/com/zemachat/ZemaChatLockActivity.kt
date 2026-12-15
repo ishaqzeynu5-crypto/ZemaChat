@@ -93,7 +93,7 @@ class ZemaChatLockActivity : Activity() {
         val pinInput = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             filters = arrayOf(InputFilter.LengthFilter(8))
-            hint = "Current: ${ZemaChatLockHelper.getPin(this@ZemaChatLockActivity)}"
+            hint = "Enter new PIN"
             setHintTextColor(Color.GRAY)
             setTextColor(Color.WHITE)
             setBackgroundColor(Color.parseColor("#222222"))

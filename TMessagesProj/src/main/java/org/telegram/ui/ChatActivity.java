@@ -2972,6 +2972,17 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public boolean onFragmentCreate() {
+        long zemaCheckDid = com.zemachat.ZemaChatLockHelper.extractDialogId(arguments);
+        if (zemaCheckDid != 0 && com.zemachat.ZemaChatLockHelper.isLocked(org.telegram.messenger.ApplicationLoader.applicationContext, zemaCheckDid) && !com.zemachat.ZemaChatLockHelper.consumeBypass(zemaCheckDid)) {
+            if (getParentActivity() != null) {
+                final android.os.Bundle fArgs = new android.os.Bundle(arguments);
+                com.zemachat.ZemaChatLockHelper.unlockAndRun(getParentActivity(), zemaCheckDid, () -> {
+                    com.zemachat.ZemaChatLockHelper.allowOnce(zemaCheckDid);
+                    presentFragment(new ChatActivity(fArgs));
+                });
+            }
+            return false;
+        }
         if (arguments.getBoolean("from_news", false)) {
             getMessagesController().setSkipPeerDialogOnLoad(classGuid, true);
         }

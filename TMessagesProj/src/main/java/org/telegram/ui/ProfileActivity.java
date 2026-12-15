@@ -19020,4 +19020,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return LocaleController.getString(R.string.ContactOriginalNameFailedRetry);
         }
     }
+
+    public void toggleZemaChatLock() {
+        if (getParentActivity() == null) return;
+        long did = getDialogId();
+        boolean locked = com.zemachat.ZemaChatLockHelper.isLocked(getParentActivity(), did);
+        com.zemachat.ZemaChatLockHelper.setLocked(getParentActivity(), did, !locked);
+    }
 }
